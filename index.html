@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
-<title>باقات الشركات</title>
+<title>باقات الشركات - الهواتف الذكية</title>
+<meta property="og:title" content="باقات الشركات - الهواتف الذكية">
+<meta property="og:description" content="باقات الشركات — الأسعار الرسمية وأسعار البيع">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="باقات الشركات - الهواتف الذكية">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -236,7 +241,7 @@ function render(){
   const h=(location.hash||'').replace(/^#\/?/,'').split('/').filter(Boolean);
   const cid=h[0]||'', cat=h[1]||'';
   if(!cid){
-    setHead({t:t('app'),s:''});
+    setHead({t:t('app')+' - '+'الهواتف الذكية',s:''});
     let g='';
     DATA.co.forEach(function(c){g+='<a href="#/'+c.id+'"><img src="'+(LOGO[c.id]||'')+'" alt="'+esc(coName(c))+'"><span class="nm">'+esc(coName(c))+'</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span></a>';});
     v.innerHTML='<div class="net">'+g+'</div>';
