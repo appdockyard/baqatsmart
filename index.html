@@ -51,6 +51,9 @@ header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px
 .back,.globe{width:38px;height:38px;flex:none;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center}
 .back svg,.globe svg{width:19px;height:19px}
 .back:active,.globe:active{transform:scale(.94)}
+.favh svg{fill:none;stroke:currentColor;stroke-width:1.8}
+.favh.on{background:var(--acc);border-color:var(--acc)}
+.favh.on svg{fill:currentColor;stroke:none;color:#04211c}
 .hlogo{width:38px;height:38px;flex:none;border-radius:11px;background:#fff;object-fit:contain;padding:2px;border:1px solid var(--line)}
 .htxt{flex:1;min-width:0}
 .htxt h1{margin:0;font-size:16px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -173,6 +176,7 @@ footer{padding:8px 12px calc(18px + env(safe-area-inset-bottom));text-align:cent
     <button class="back" id="back" aria-label="back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     <img class="hlogo" id="hlogo" alt="" hidden>
     <div class="htxt"><h1 id="h1"></h1><p id="h2"></p></div>
+    <button class="globe favh" id="favh" aria-label="favorites"><svg viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg></button>
     <button class="globe" id="globe" aria-label="language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></button>
   </div></header>
   <main><div class="wrap" id="view"></div></main>
@@ -322,15 +326,18 @@ function card(o,c,k){
     +'</div>'
   +'</article>';
 }
-function picker(){
+function chipsHtml(){
   let ch='<button class="'+(FIL.cat===''?'on':'')+'" data-cat="">'+esc(t('cat_all'))+'</button>';
   CATS.forEach(function(k){ch+='<button class="'+(FIL.cat===k?'on':'')+'" data-cat="'+k+'">'+esc(catLabel(k))+'</button>';});
-  ch+='<button class="'+(FIL.fav?'on':'')+'" data-favf="1">★ '+esc(tt('fav_only'))+'</button>';
+  return ch;
+}
+function syncChips(){const c=document.getElementById('chips');if(!c)return;c.hidden=!FIL.p;c.innerHTML=chipsHtml();}
+function picker(){
   let opts='';
   [5,10,20,50].forEach(function(v){opts+='<option value="'+v+'"'+(FIL.tol===v?' selected':'')+'>± '+v+'</option>';});
   return '<div class="pick"><h2>'+esc(tt('pick'))+'</h2>'
     +'<div class="pickrow"><input id="price" type="number" inputmode="numeric" min="0" step="1" value="'+(FIL.p||'')+'" placeholder="0"><select id="tol">'+opts+'</select></div>'
-    +'<div class="chips">'+ch+'</div></div>';
+    +'<div class="chips" id="chips"'+(FIL.p?'':' hidden')+'>'+chipsHtml()+'</div></div>';
 }
 function gridHtml(){
   let g='';
@@ -406,7 +413,7 @@ function toggleCmp(btn,id){
 }
 function wirePicker(){
   const pi=document.getElementById('price'), se=document.getElementById('tol');
-  if(pi)pi.addEventListener('input',function(){FIL.p=parseInt(pi.value,10)||0;clearTimeout(PD);PD=setTimeout(refreshRes,80);});
+  if(pi)pi.addEventListener('input',function(){FIL.p=parseInt(pi.value,10)||0;if(!FIL.p)FIL.cat='';syncChips();clearTimeout(PD);PD=setTimeout(refreshRes,80);});
   if(se)se.addEventListener('change',function(){FIL.tol=parseInt(se.value,10)||10;clearTimeout(PD);PD=setTimeout(refreshRes,80);});
 }
 function byId(id){for(let i=0;i<DATA.co.length;i++)if(DATA.co[i].id===id)return DATA.co[i];return null;}
@@ -419,6 +426,7 @@ function setHead(o){
   h1.textContent=o.t;h2.textContent=o.s||'';
 }
 function render(){
+  const fb=document.getElementById('favh');if(fb)fb.className='globe favh'+(FIL.fav?' on':'');
   const v=document.getElementById('view');
   const h=(location.hash||'').replace(/^#\/?/,'').split('/').filter(Boolean);
   const cid=h[0]||'', cat=h[1]||'';
@@ -497,6 +505,7 @@ document.body.addEventListener('click',function(e){
   if(e.target===s){s.remove();}
 });
 document.getElementById('globe').addEventListener('click',function(){showLang();});
+document.getElementById('favh').addEventListener('click',function(){FIL.fav=FIL.fav?0:1;render();});
 window.addEventListener('hashchange',render);
 document.getElementById('splash').addEventListener('click',function(){
   document.getElementById('splash').hidden=true;
