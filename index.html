@@ -511,23 +511,22 @@ document.getElementById('splash').addEventListener('click',function(){
   document.getElementById('splash').hidden=true;
   if(LANG){startApp();}else{showLang();}
 });
-setTimeout(function(){
-  if(!document.getElementById('splash').hidden){
-    document.getElementById('splash').hidden=true;
-    if(LANG){startApp();}else{showLang();}
-  }
-},1200);
+let FIRST_IN_TAB=true;
+try{if(sessionStorage.getItem('bq_splash')){FIRST_IN_TAB=false;}else{sessionStorage.setItem('bq_splash','1');}}catch(e){}
+if(!FIRST_IN_TAB){
+  document.getElementById('splash').hidden=true;
+  if(LANG){startApp();}else{showLang();}
+}else{
+  setTimeout(function(){
+    if(!document.getElementById('splash').hidden){
+      document.getElementById('splash').hidden=true;
+      if(LANG){startApp();}else{showLang();}
+    }
+  },1200);
+}
 applyDir();
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('sw.js').then(function(reg){
-    reg.addEventListener('updatefound',function(){
-      const sw=reg.installing;
-      if(!sw)return;
-      sw.addEventListener('statechange',function(){
-        if(sw.state==='activated'&&navigator.serviceWorker.controller)location.reload();
-      });
-    });
-  }).catch(function(){});
+  navigator.serviceWorker.register('sw.js').catch(function(){});
 }
 </script>
 </body>
