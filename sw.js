@@ -1,4 +1,4 @@
-const V='1.3.2';
+const V='1.3.4';
 const CACHE='baqat-smart-'+V;
 const ASSETS=['./','./index.html','./manifest.json','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',function(e){
